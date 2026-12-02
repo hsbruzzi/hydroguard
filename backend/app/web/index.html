@@ -197,7 +197,7 @@ button:disabled { opacity:.65; cursor:wait; }
   color:var(--yellow);
 }
 
-/* HG-001: aviso de última medición disponible */
+/* HG-001: ultima medicion disponible */
 
 .river-backup {
   margin-top:12px;
@@ -302,7 +302,6 @@ footer {
 [hidden] { display:none !important; }
 
 @media (prefers-color-scheme:light) {
-
   :root {
     color-scheme:light;
     --bg:#f3f6f9;
@@ -324,7 +323,6 @@ footer {
 }
 
 @media (max-width:650px) {
-
   main { padding:16px 12px; }
 
   .metrics {
@@ -356,7 +354,6 @@ footer {
   }
 
   #estado { font-size:1.45rem; }
-
   .hero { padding:18px; }
 
   .light {
@@ -385,12 +382,13 @@ footer {
   </button>
 </header>
 
+<!-- SEMAFORO -->
+
 <section id="hero" class="hero"
          aria-live="polite"
          aria-label="Semáforo hídrico">
 
   <div class="status-row">
-
     <span class="light" aria-hidden="true"></span>
 
     <div>
@@ -402,7 +400,6 @@ footer {
         Cargando información
       </h2>
     </div>
-
   </div>
 
   <p id="resumen">
@@ -417,7 +414,6 @@ footer {
        class="limitations" hidden>
 
     <strong>Información que limita la evaluación</strong>
-
     <ul id="faltantes"></ul>
 
   </div>
@@ -425,7 +421,6 @@ footer {
 </section>
 
 <div class="health muted">
-
   <span id="calidad">
     Verificación en curso
   </span>
@@ -433,7 +428,6 @@ footer {
   <span id="consulta">
     Consulta pendiente
   </span>
-
 </div>
 
 <h2>Situación actual</h2>
@@ -443,7 +437,6 @@ footer {
   <!-- LLUVIA -->
 
   <section class="metric">
-
     <h3>Lluvia</h3>
 
     <div class="value" id="intensidad">
@@ -455,41 +448,34 @@ footer {
     </div>
 
     <div class="secondary">
-
       <div id="lluvia-actual">
         Precipitación del período actual: sin dato
       </div>
 
       <div id="lluvia24">24 h: sin dato</div>
-
       <div id="lluvia72">3 días: sin dato</div>
 
       <div id="fecha-meteo" class="muted">
         Hora del modelo sin verificar
       </div>
-
     </div>
 
     <div id="estado-meteo"
          class="metric-status"></div>
 
     <div class="links">
-
       <a class="source"
          href="https://open-meteo.com/en/docs"
          target="_self"
          rel="noopener noreferrer">
         Ver proveedor Open-Meteo ↗
       </a>
-
     </div>
-
   </section>
 
-  <!-- NIVEL DEL RÍO - HG-001 -->
+  <!-- NIVEL DEL RIO - HG-001 -->
 
   <section class="metric">
-
     <h3>Río de la Plata</h3>
 
     <div id="nivel" class="value">
@@ -501,7 +487,6 @@ footer {
     </div>
 
     <div class="secondary">
-
       <div id="tendencia">
         Variación sin verificar
       </div>
@@ -513,7 +498,6 @@ footer {
       <div id="referencia" class="muted">
         Referencia sin informar
       </div>
-
     </div>
 
     <div id="estado-rio"
@@ -532,29 +516,22 @@ footer {
       <button id="actualizar-rio" type="button">
         ↻ Actualizar
       </button>
-
     </div>
 
     <div class="links">
-
       <a id="fuente-rio"
          class="source"
          href="https://www.hidro.gov.ar/Oceanografia/AlturasHorarias.asp"
          target="_self"
          rel="noopener noreferrer">
-
         Consultar SHN ↗
-
       </a>
-
     </div>
-
   </section>
 
   <!-- VIENTO -->
 
   <section class="metric">
-
     <h3>Viento</h3>
 
     <div id="viento" class="value">
@@ -566,7 +543,6 @@ footer {
     </div>
 
     <div class="secondary">
-
       <div id="direccion">
         Dirección sin dato
       </div>
@@ -574,27 +550,21 @@ footer {
       <div id="fecha-viento" class="muted">
         Hora del modelo sin verificar
       </div>
-
     </div>
 
     <div class="links">
-
       <a class="source"
          href="https://open-meteo.com/en/docs"
          target="_self"
          rel="noopener noreferrer">
-
         Ver proveedor Open-Meteo ↗
-
       </a>
-
     </div>
-
   </section>
 
 </div>
 
-<!-- ALERTAS SMN -->
+<!-- ALERTAS SMN - HG-011 -->
 
 <h2>Alertas oficiales · SMN</h2>
 
@@ -649,7 +619,7 @@ footer {
 
 </section>
 
-<!-- PRONÓSTICO -->
+<!-- PRONOSTICO -->
 
 <h2>
   Próximos días
@@ -657,11 +627,9 @@ footer {
 </h2>
 
 <div id="pronostico" class="forecast">
-
   <p class="muted">
     Sin pronóstico disponible.
   </p>
-
 </div>
 
 <!-- PANORAMA REGIONAL -->
@@ -671,7 +639,6 @@ footer {
 <section class="panel">
 
   <div class="links">
-
     <a class="source"
        href="https://www.ina.gob.ar/alerta/"
        target="_self"
@@ -685,7 +652,6 @@ footer {
        rel="noopener noreferrer">
       El Niño / La Niña · SMN ↗
     </a>
-
   </div>
 
   <p class="muted">
@@ -761,7 +727,6 @@ footer {
   </div>
 
   <ul id="checklist" class="technical"></ul>
-
   <div id="fuentes" class="detail-row"></div>
 
 </details>
@@ -776,18 +741,14 @@ footer {
        href="https://contenidosweb.prefecturanaval.gob.ar/alturas/"
        target="_self"
        rel="noopener noreferrer">
-
       Consultar Prefectura ↗
-
     </a>
 
     <a class="source"
        href="https://www.ina.gob.ar/alerta/"
        target="_self"
        rel="noopener noreferrer">
-
       Consultar INA ↗
-
     </a>
 
   </div>
@@ -812,7 +773,6 @@ footer {
   <div class="usage-counts">
 
     <div>
-
       <strong id="visitas-total">
         Sin dato
       </strong>
@@ -820,11 +780,9 @@ footer {
       <span class="muted">
         Aperturas acumuladas
       </span>
-
     </div>
 
     <div>
-
       <strong id="visitas-activos">
         Sin dato
       </strong>
@@ -832,7 +790,6 @@ footer {
       <span class="muted">
         Navegadores activos · últimos 2 min
       </span>
-
     </div>
 
   </div>
@@ -840,9 +797,7 @@ footer {
   <p id="visitas-estado"
      class="muted"
      role="status">
-
     Consultando contador…
-
   </p>
 
   <p class="muted">
@@ -899,7 +854,6 @@ const SHN_REFERENCE =
 const SHN_URL =
   'https://www.hidro.gov.ar/Oceanografia/AlturasHorarias.asp';
 
-
 // =========================================================
 // FUNCIONES AUXILIARES
 // =========================================================
@@ -915,9 +869,7 @@ function numero(value) {
 
   const n = Number(value);
 
-  return Number.isFinite(n)
-    ? n
-    : null;
+  return Number.isFinite(n) ? n : null;
 }
 
 
@@ -988,12 +940,7 @@ function textoAntiguedad(minutes) {
 }
 
 
-function fila(
-  parent,
-  text,
-  tag = 'div',
-  className = ''
-) {
+function fila(parent, text, tag = 'div', className = '') {
 
   const node = document.createElement(tag);
 
@@ -1040,25 +987,18 @@ function enlaceSeguro(value) {
 
 
 // =========================================================
-// HG-001 - CONSERVACIÓN DEL ÚLTIMO DATO VÁLIDO
+// HG-001 - CONSERVACION DEL ULTIMO DATO VALIDO
 // =========================================================
 
 function rioValido(d) {
 
   return Boolean(
-
     d &&
-
     numero(d.nivel_rio_m) !== null &&
-
     d.river_source === 'hidro_html' &&
-
     d.river_site_name === 'Buenos Aires' &&
-
     d.river_reference === SHN_REFERENCE &&
-
     d.river_unit === 'm' &&
-
     age(d.river_observed_at) !== null
   );
 }
@@ -1136,7 +1076,7 @@ function guardarRio(d) {
 
   } catch {
 
-    // Si el almacenamiento está bloqueado,
+    // Si el almacenamiento esta bloqueado,
     // se mantiene el dato en memoria.
   }
 }
@@ -1144,13 +1084,7 @@ function guardarRio(d) {
 
 function conservarRio(d) {
 
-  // Una lectura nueva y verificable puede
-  // actualizar el respaldo.
-
   guardarRio(d);
-
-  // Una lectura nula, antigua o incorrecta
-  // nunca reemplaza la última válida.
 
   if (
     ultimoRio &&
@@ -1193,7 +1127,7 @@ function conservarRio(d) {
 
 
 // =========================================================
-// PRONÓSTICO
+// PRONOSTICO
 // =========================================================
 
 function pronostico(items) {
@@ -1222,18 +1156,9 @@ function pronostico(items) {
 
     fila(box, String(day.fecha || 'Sin fecha'));
 
-    fila(
-      box,
-      medida(day.lluvia_mm, 'mm'),
-      'strong'
-    );
+    fila(box, medida(day.lluvia_mm, 'mm'), 'strong');
 
-    fila(
-      box,
-      'Lluvia estimada',
-      'div',
-      'muted'
-    );
+    fila(box, 'Lluvia estimada', 'div', 'muted');
 
     fila(
       box,
@@ -1274,7 +1199,7 @@ function pronostico(items) {
 
 
 // =========================================================
-// PRESENTACIÓN DEL ESTADO GENERAL
+// PRESENTACION DEL ESTADO GENERAL
 // =========================================================
 
 function mostrar(payload) {
@@ -1300,9 +1225,7 @@ function mostrar(payload) {
     ['weather', MAX_WEATHER_MINUTES]
   ]) {
 
-    const n = age(
-      d[prefix + '_observed_at']
-    );
+    const n = age(d[prefix + '_observed_at']);
 
     d[prefix + '_age_minutes'] = n;
 
@@ -1320,9 +1243,7 @@ function mostrar(payload) {
   }
 
   const historico = (
-
     rioValido(d) &&
-
     (
       recuperado ||
       d.river_is_cached === true ||
@@ -1355,7 +1276,6 @@ function mostrar(payload) {
   ].includes(payload.semaforo)
 
     ? payload.semaforo
-
     : 'INFORMACIÓN INSUFICIENTE';
 
   if (
@@ -1434,12 +1354,7 @@ function mostrar(payload) {
   $('faltantes').replaceChildren();
 
   missing.forEach(x =>
-
-    fila(
-      $('faltantes'),
-      String(x),
-      'li'
-    )
+    fila($('faltantes'), String(x), 'li')
   );
 
   $('limitaciones').hidden = !missing.length;
@@ -1498,7 +1413,7 @@ function mostrar(payload) {
   );
 
   // -------------------------------------------------------
-  // NIVEL DEL RÍO - HG-001
+  // NIVEL DEL RIO - HG-001
   // -------------------------------------------------------
 
   texto(
@@ -1515,8 +1430,7 @@ function mostrar(payload) {
 
   texto(
     'fecha-rio',
-    'Medición: ' +
-      fecha(d.river_observed_at)
+    'Medición: ' + fecha(d.river_observed_at)
   );
 
   texto(
@@ -1526,11 +1440,9 @@ function mostrar(payload) {
   );
 
   const delta = numero(d.river_variacion_m);
-
   const hours = numero(d.river_interval_hours);
 
   const tendencia =
-
     delta !== null && hours !== null && hours > 0
 
       ? (
@@ -1542,9 +1454,7 @@ function mostrar(payload) {
         ) +
 
         medida(Math.abs(delta), 'm', 2) +
-
         ' en ' +
-
         medida(hours, 'h')
 
       : 'Variación sin intervalo verificable';
@@ -1566,9 +1476,7 @@ function mostrar(payload) {
   } else if (historico) {
 
     riverStatus =
-
       'Último dato válido · Antigüedad: ' +
-
       textoAntiguedad(d.river_age_minutes);
 
     if (d.river_age_minutes > MAX_RIVER_MINUTES) {
@@ -1579,18 +1487,14 @@ function mostrar(payload) {
   } else {
 
     riverStatus =
-
       'Dato vigente · Antigüedad: ' +
-
       textoAntiguedad(d.river_age_minutes);
   }
 
   texto('estado-rio', riverStatus);
 
   $('estado-rio').className =
-
     'metric-status' +
-
     (
       historico || !rioValido(d)
         ? ' attention'
@@ -1603,25 +1507,18 @@ function mostrar(payload) {
 
     texto(
       'rio-aviso',
-
       'Se conserva la medición original. ' +
-
       'Presione Actualizar para intentar ' +
-
       'obtener una nueva medición.'
     );
   }
 
   $('estado-meteo').className =
-
     'metric-status' +
-
     (
       /atrasado|sin dato|no verificable|sin verificar/
         .test($('estado-meteo').textContent)
-
         ? ' attention'
-
         : ''
     );
 
@@ -1629,13 +1526,9 @@ function mostrar(payload) {
     d.river_source_url
   );
 
-  $('fuente-rio').href =
-    riverUrl || SHN_URL;
+  $('fuente-rio').href = riverUrl || SHN_URL;
 
-  texto(
-    'fuente-rio',
-    'Consultar SHN ↗'
-  );
+  texto('fuente-rio', 'Consultar SHN ↗');
 
   // -------------------------------------------------------
   // VIENTO
@@ -1658,51 +1551,87 @@ function mostrar(payload) {
       fecha(d.weather_observed_at)
   );
 
-  // -------------------------------------------------------
-  // ALERTAS SMN
-  // -------------------------------------------------------
+  // =======================================================
+  // HG-011 - ALERTAS SMN CLASIFICADAS Y AGRUPADAS
+  // =======================================================
 
   const notices = Array.isArray(d.smn_avisos)
-
     ? d.smn_avisos
-
     : [];
+
+  const localesVigentes = notices.filter(a =>
+    a.alcance === 'local' &&
+    a.periodo === 'en vigencia'
+  );
+
+  const localesPrevistos = notices.filter(a =>
+    a.alcance === 'local' &&
+    a.periodo === 'previsto'
+  );
+
+  const regionales = notices.filter(a =>
+    a.alcance === 'regional'
+  );
+
+  const indeterminados = notices.filter(a =>
+    !localesVigentes.includes(a) &&
+    !localesPrevistos.includes(a) &&
+    !regionales.includes(a)
+  );
+
+  const smnOk =
+    d.smn_verificado === true &&
+    !indeterminados.length;
+
+  // Resumen general SMN.
 
   texto(
     'smn-estado',
-
-    notices.length
-
-      ? notices.length + ' aviso(s) regional(es)'
-
-      : d.smn_verificado === true
-
-        ? 'Sin avisos regionales coincidentes'
-
-        : 'Verificación incompleta'
+    localesVigentes.length
+      ? localesVigentes.length +
+        ' grupo(s) de alertas locales vigentes'
+      : smnOk
+        ? 'Sin alertas locales vigentes detectadas'
+        : 'Verificación incompleta de alertas locales'
   );
 
   texto(
     'smn-detalle',
+    [
+      smnOk
+        ? 'Ambos canales verificados.'
+        : 'No se puede confirmar la ausencia de alertas.',
 
-    (
-      d.smn_verificado === true
+      'Locales vigentes: ' + localesVigentes.length,
 
-        ? 'Ambos canales verificados. '
+      'Locales previstas: ' + localesPrevistos.length,
 
-        : 'No se puede confirmar la ausencia de avisos. '
-    ) +
+      'Regionales: ' + regionales.length,
 
-    (d.smn_cobertura || 'Cobertura sin informar.') +
+      'Cobertura indeterminada: ' + indeterminados.length,
 
-    ' Consulta: ' +
+      'Consulta: ' + fecha(d.smn_consultado_at)
 
-    fecha(d.smn_consultado_at)
+    ].join(' · ')
   );
 
-  $('avisos').replaceChildren();
+  const contenedorAvisos = $('avisos');
 
-  notices.forEach(a => {
+  contenedorAvisos.replaceChildren();
+
+  fila(
+    contenedorAvisos,
+    'Cobertura local: punto de referencia de HydroGuard. ' +
+    'No representa la totalidad del partido de Avellaneda.',
+    'p',
+    'muted'
+  );
+
+  // -------------------------------------------------------
+  // PRESENTACION DE CADA AVISO
+  // -------------------------------------------------------
+
+  function crearAviso(a, parent, categoria) {
 
     const box = document.createElement('article');
 
@@ -1717,108 +1646,300 @@ function mostrar(payload) {
     fila(
       box,
       'Severidad CAP: ' +
-        (a.severidad_cap || 'sin dato') +
-        ' · ' +
-        (a.periodo || 'período sin verificar'),
+      (a.severidad_cap || 'sin dato') +
+      ' · ' +
+      (a.periodo || 'período sin verificar'),
       'p'
+    );
+
+    // Areas afectadas.
+
+    const areas = Array.isArray(a.areas)
+      ? [...new Set(
+          a.areas.map(area =>
+            String(area.nombre || 'Área sin descripción')
+          )
+        )]
+      : [];
+
+    fila(
+      box,
+      'Áreas: ' +
+      (
+        areas.length
+          ? areas.join(' · ')
+          : 'Cobertura no identificada'
+      ),
+      'p',
+      'muted'
+    );
+
+    // Registros agrupados.
+
+    const cantidad = Number(a.avisos_agrupados);
+
+    if (Number.isSafeInteger(cantidad) && cantidad > 1) {
+
+      fila(
+        box,
+        cantidad + ' registros equivalentes agrupados.',
+        'p',
+        'muted'
+      );
+    }
+
+    // Fechas oficiales.
+
+    fila(
+      box,
+      'Emisión: ' + fecha(a.emitido_at),
+      'p',
+      'muted'
     );
 
     fila(
       box,
-      'Emisión: ' + fecha(a.emitido_at) +
-        ' · Inicio previsto: ' + fecha(a.inicio_at) +
-        ' · Vence: ' + fecha(a.vence_at),
+      'Inicio: ' + fecha(a.inicio_at) +
+      ' · Vence: ' + fecha(a.vence_at),
       'p',
       'muted'
     );
 
     if (a.descripcion) {
 
-      fila(
-        box,
-        String(a.descripcion),
-        'p'
-      );
+      fila(box, String(a.descripcion), 'p');
     }
+
+    // Influencia en el semaforo.
+
+    const mensajes = {
+
+      'local-vigente':
+        'Participa en la evaluación del semáforo actual.',
+
+      'local-previsto':
+        'Advertencia preventiva. Consultar horarios e indicaciones.',
+
+      'regional':
+        'Información complementaria. No activa por sí sola el semáforo local.',
+
+      'indeterminada':
+        'Cobertura no confirmada. Consultar el aviso oficial.'
+    };
+
+    const mensaje =
+      categoria === 'local-vigente' &&
+      a.afecta_semaforo !== true
+
+        ? 'Influencia sobre el semáforo no confirmada.'
+
+        : mensajes[categoria];
+
+    fila(box, mensaje, 'p', 'muted');
+
+    // Instrucciones oficiales.
 
     if (a.instrucciones) {
 
       const more = document.createElement('details');
 
-      fila(
-        more,
-        'Indicaciones del aviso',
-        'summary'
-      );
+      fila(more, 'Indicaciones del aviso', 'summary');
 
-      fila(
-        more,
-        String(a.instrucciones),
-        'p'
-      );
+      fila(more, String(a.instrucciones), 'p');
 
       box.appendChild(more);
     }
 
-    const url = enlaceSeguro(a.url);
+    // Conservar todos los enlaces oficiales.
 
-    if (url) {
+    const urls = [...new Set([
+      a.url,
+      ...(Array.isArray(a.urls) ? a.urls : [])
+    ].map(enlaceSeguro).filter(Boolean))];
 
-      const link = fila(
-        box,
-        'Abrir aviso oficial ↗',
-        'a',
-        'source'
-      );
+    if (urls.length) {
 
-      link.href = url;
-      link.target = '_self';
-      link.rel = 'noopener noreferrer';
+      const links = document.createElement('div');
+
+      links.className = 'links';
+
+      urls.forEach((url, i) => {
+
+        const link = fila(
+          links,
+          urls.length === 1
+            ? 'Abrir aviso oficial ↗'
+            : 'Aviso oficial ' + (i + 1) + ' ↗',
+          'a',
+          'source'
+        );
+
+        link.href = url;
+        link.target = '_self';
+        link.rel = 'noopener noreferrer';
+      });
+
+      box.appendChild(links);
     }
 
-    $('avisos').appendChild(box);
-  });
+    parent.appendChild(box);
+  }
 
   // -------------------------------------------------------
-  // PRONÓSTICO Y EXPLICACIÓN
+  // 1. ALERTAS LOCALES VIGENTES
+  // -------------------------------------------------------
+
+  fila(
+    contenedorAvisos,
+    'Alertas locales vigentes',
+    'h2'
+  );
+
+  if (localesVigentes.length) {
+
+    localesVigentes.forEach(a =>
+      crearAviso(
+        a,
+        contenedorAvisos,
+        'local-vigente'
+      )
+    );
+
+  } else {
+
+    fila(
+      contenedorAvisos,
+      smnOk
+        ? 'Sin avisos vigentes detectados para el punto local.'
+        : 'No se pudo confirmar la ausencia de avisos.',
+      'p',
+      'muted'
+    );
+  }
+
+  // -------------------------------------------------------
+  // 2. ALERTAS LOCALES PREVISTAS
+  // -------------------------------------------------------
+
+  fila(
+    contenedorAvisos,
+    'Alertas locales previstas',
+    'h2'
+  );
+
+  if (localesPrevistos.length) {
+
+    localesPrevistos.forEach(a =>
+      crearAviso(
+        a,
+        contenedorAvisos,
+        'local-previsto'
+      )
+    );
+
+  } else {
+
+    fila(
+      contenedorAvisos,
+      smnOk
+        ? 'Sin avisos previstos detectados.'
+        : 'Alertas previstas no verificadas.',
+      'p',
+      'muted'
+    );
+  }
+
+  // -------------------------------------------------------
+  // 3. COBERTURA INDETERMINADA
+  // -------------------------------------------------------
+
+  if (indeterminados.length) {
+
+    fila(
+      contenedorAvisos,
+      'Alertas de cobertura no confirmada',
+      'h2'
+    );
+
+    fila(
+      contenedorAvisos,
+      'No se pudo verificar si afectan al punto local.',
+      'p',
+      'muted'
+    );
+
+    indeterminados.forEach(a =>
+      crearAviso(
+        a,
+        contenedorAvisos,
+        'indeterminada'
+      )
+    );
+  }
+
+  // -------------------------------------------------------
+  // 4. ALERTAS REGIONALES DESPLEGABLES
+  // -------------------------------------------------------
+
+  if (regionales.length) {
+
+    const regionalPanel =
+      document.createElement('details');
+
+    fila(
+      regionalPanel,
+      'Otras alertas regionales (' +
+      regionales.length + ')',
+      'summary'
+    );
+
+    fila(
+      regionalPanel,
+      'Avisos complementarios de cobertura regional aproximada.',
+      'p',
+      'muted'
+    );
+
+    regionales.forEach(a =>
+      crearAviso(
+        a,
+        regionalPanel,
+        'regional'
+      )
+    );
+
+    contenedorAvisos.appendChild(regionalPanel);
+  }
+
+  // -------------------------------------------------------
+  // PRONOSTICO Y EXPLICACION
   // -------------------------------------------------------
 
   pronostico(d.pronostico_5dias);
 
   const downgraded =
-
     payload.semaforo === 'VERDE' &&
-
     state === 'INFORMACIÓN INSUFICIENTE';
 
   texto(
     'explicacion',
-
     downgraded
-
       ? 'La información disponible no permite confirmar el estado verde.'
-
       : payload.interpretacion ||
         'Evaluación no disponible.'
   );
 
   $('motivos').replaceChildren();
 
-  
   // HG-011 - Explicacion del semaforo local.
 
   if (localesVigentes.length) {
 
     fila(
-
       $('motivos'),
-
       'SMN: ' +
-
       localesVigentes.length +
-
       ' grupo(s) de alertas locales vigentes.',
-
       'li'
     );
   }
@@ -1826,17 +1947,11 @@ function mostrar(payload) {
   if (localesPrevistos.length) {
 
     fila(
-
       $('motivos'),
-
       'Atención preventiva: ' +
-
       localesPrevistos.length +
-
       ' grupo(s) de alertas locales previstas. ' +
-
       'Consultar horarios e indicaciones oficiales.',
-
       'li'
     );
   }
@@ -1844,17 +1959,11 @@ function mostrar(payload) {
   if (regionales.length) {
 
     fila(
-
       $('motivos'),
-
       'SMN: ' +
-
       regionales.length +
-
       ' grupo(s) de alertas regionales. ' +
-
       'No activan por sí solas el semáforo local.',
-
       'li'
     );
   }
@@ -1862,25 +1971,20 @@ function mostrar(payload) {
   if (indeterminados.length) {
 
     fila(
-
       $('motivos'),
-
       'Existen alertas cuya cobertura local ' +
-
       'no pudo verificarse.',
-
       'li'
     );
   }
-
 
   if (missing.length) {
 
     fila(
       $('motivos'),
       'La evaluación tiene ' +
-        missing.length +
-        ' limitación(es), indicadas junto al semáforo.',
+      missing.length +
+      ' limitación(es), indicadas junto al semáforo.',
       'li'
     );
   }
@@ -1890,104 +1994,75 @@ function mostrar(payload) {
     fila(
       $('motivos'),
       'El nivel del río corresponde al último dato válido del SHN: ' +
-        fecha(d.river_observed_at) +
-        '. Presione Actualizar para obtener una nueva medición.',
+      fecha(d.river_observed_at) +
+      '. Presione Actualizar para obtener una nueva medición.',
       'li'
     );
   }
 
   fila(
     $('motivos'),
-
     downgraded
-
       ? 'Consultar las fuentes oficiales.'
-
       : payload.conclusion ||
         'Consultar las fuentes oficiales.',
-
     'li'
   );
 
   // -------------------------------------------------------
-  // INFORMACIÓN TÉCNICA
+  // INFORMACION TECNICA
   // -------------------------------------------------------
 
   texto(
     'detalle-rio',
-
     'Fuente del río: ' +
-
     (
       d.river_source_name ||
       d.river_source ||
       'sin dato'
     ) +
-
     '. Origen: ' +
-
     (
       d.river_selection ||
       'sin verificar'
     ) +
-
     '. Consulta de la fuente: ' +
-
     fecha(d.river_fetched_at) +
-
     '. Medición anterior: ' +
-
     fecha(d.river_previous_observed_at) +
-
     '. Valor anterior: ' +
-
     medida(d.river_previous_value_m, 'm', 2) +
-
     '.'
   );
 
   texto(
     'detalle-smn',
-
     (
       d.smn_criterio ||
       'Criterio SMN sin informar'
     ) +
-
     ' Publicación de canales: ' +
-
     (
       Array.isArray(d.smn_fuentes)
-
         ? d.smn_fuentes.map(
             f => f.tipo + ': ' + fecha(f.publicado_at)
           ).join(' · ')
-
         : 'sin dato'
     )
   );
 
   texto(
     'umbrales',
-
     'Niveles configurados en el backend: alerta ' +
-
     medida(d.alerta_rio_m, 'm', 2) +
-
     '; evacuación ' +
-
     medida(d.evacuacion_rio_m, 'm', 2) +
-
     (
       d.thresholds_verified === true
-
         ? '. Umbrales verificados. '
-
         : '. No aplicables: falta verificar estación y referencia. '
     ) +
-
     'Vigencia operativa: río hasta 3 h; meteorología hasta 2 h. ' +
-
     'Son criterios propios de HydroGuard.'
   );
 
@@ -1998,7 +2073,6 @@ function mostrar(payload) {
       ? payload.checklist
       : []
   ).forEach(x =>
-
     fila(
       $('checklist'),
       String(x),
@@ -2008,14 +2082,10 @@ function mostrar(payload) {
 
   texto(
     'fuentes',
-
     'Fuentes informadas: ' +
-
     (
       Array.isArray(meta.fuentes)
-
         ? meta.fuentes.join(' · ')
-
         : 'sin dato'
     )
   );
@@ -2023,7 +2093,7 @@ function mostrar(payload) {
 
 
 // =========================================================
-// ACTUALIZACIÓN DE DATOS
+// ACTUALIZACION DE DATOS
 // =========================================================
 
 let busy = false;
@@ -2032,7 +2102,6 @@ let busy = false;
 function botonesActualizacion(active) {
 
   $('actualizar').disabled = active;
-
   $('actualizar-rio').disabled = active;
 
   texto(
@@ -2055,8 +2124,7 @@ async function actualizar() {
 
   botonesActualizacion(true);
 
-  // HG-001:
-  // El nivel anterior permanece disponible
+  // HG-001: conservar nivel anterior
   // durante la nueva consulta.
 
   mostrar({
@@ -2068,9 +2136,7 @@ async function actualizar() {
     datos: {
 
       datos_faltantes: [
-
         'Consulta en curso: la evaluación actual ' +
-
         'aún no está disponible.'
       ]
     }
@@ -2086,9 +2152,7 @@ async function actualizar() {
   try {
 
     const response = await fetch(
-
       '/estado?t=' + Date.now(),
-
       {
         cache: 'no-store',
         signal: controller.signal
@@ -2120,18 +2184,15 @@ async function actualizar() {
 
   } catch (error) {
 
-    // HG-001:
-    // Nunca eliminar el último nivel válido
-    // por un error de comunicación.
+    // HG-001: conservar el ultimo dato valido
+    // incluso ante errores de comunicacion.
 
     mostrar({
 
       interpretacion:
-
         'No se pudo obtener el estado actual.',
 
       conclusion:
-
         'Consultar las fuentes oficiales.',
 
       datos: {
@@ -2149,10 +2210,7 @@ async function actualizar() {
       }
     });
 
-    console.error(
-      'HydroGuard:',
-      error
-    );
+    console.error('HydroGuard:', error);
 
   } finally {
 
@@ -2204,7 +2262,7 @@ actualizar();
 
 // =========================================================
 // CONTADOR DE VISITAS
-// Independiente de la evaluación hídrica.
+// Independiente de la evaluacion hidrica.
 // =========================================================
 
 (() => {
@@ -2246,7 +2304,6 @@ actualizar();
       );
 
       if (
-
         guardado &&
 
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -2265,8 +2322,8 @@ actualizar();
 
     } catch {
 
-      // Si el almacenamiento está bloqueado,
-      // esta pestaña usa un ID temporal.
+      // Si el almacenamiento esta bloqueado,
+      // esta pestana usa un ID temporal.
     }
 
   } catch {
@@ -2279,6 +2336,7 @@ actualizar();
   }
 
   let pendiente = false;
+
 
   async function contacto() {
 
@@ -2300,6 +2358,7 @@ actualizar();
         '/visitas',
 
         {
+
           method: 'POST',
 
           headers: {
@@ -2351,9 +2410,7 @@ actualizar();
       }
 
       const edad =
-
         Date.now() -
-
         Date.parse(data.actualizado_at);
 
       if (edad < -60000 || edad > 120000) {
@@ -2364,11 +2421,9 @@ actualizar();
       }
 
       total.textContent =
-
         data.consultas_total.toLocaleString('es-AR');
 
       activos.textContent =
-
         data.navegadores_activos.toLocaleString('es-AR');
 
       const formato = {
@@ -2421,9 +2476,7 @@ actualizar();
   setInterval(contacto, 45000);
 
   document.addEventListener(
-
     'visibilitychange',
-
     () => {
 
       if (!document.hidden) {
