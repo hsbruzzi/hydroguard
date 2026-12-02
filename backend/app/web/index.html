@@ -1804,15 +1804,75 @@ function mostrar(payload) {
 
   $('motivos').replaceChildren();
 
-  if (notices.length) {
+  
+  // HG-011 - Explicacion del semaforo local.
+
+  if (localesVigentes.length) {
 
     fila(
+
       $('motivos'),
-      'Hay avisos coincidentes con el filtro regional amplio. ' +
-        'Pueden corresponder a zonas vecinas o períodos futuros.',
+
+      'SMN: ' +
+
+      localesVigentes.length +
+
+      ' grupo(s) de alertas locales vigentes.',
+
       'li'
     );
   }
+
+  if (localesPrevistos.length) {
+
+    fila(
+
+      $('motivos'),
+
+      'Atención preventiva: ' +
+
+      localesPrevistos.length +
+
+      ' grupo(s) de alertas locales previstas. ' +
+
+      'Consultar horarios e indicaciones oficiales.',
+
+      'li'
+    );
+  }
+
+  if (regionales.length) {
+
+    fila(
+
+      $('motivos'),
+
+      'SMN: ' +
+
+      regionales.length +
+
+      ' grupo(s) de alertas regionales. ' +
+
+      'No activan por sí solas el semáforo local.',
+
+      'li'
+    );
+  }
+
+  if (indeterminados.length) {
+
+    fila(
+
+      $('motivos'),
+
+      'Existen alertas cuya cobertura local ' +
+
+      'no pudo verificarse.',
+
+      'li'
+    );
+  }
+
 
   if (missing.length) {
 
