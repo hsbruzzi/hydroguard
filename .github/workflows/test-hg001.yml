@@ -1,10 +1,12 @@
 
-name: HydroGuard HG-001 Tests
+name: HydroGuard Automated Tests
 
 on:
   push:
     branches:
-      - fix/HG-001
+      - main
+      - 'fix/**'
+      - 'feature/**'
 
   pull_request:
     branches:
@@ -19,7 +21,7 @@ jobs:
 
   test:
 
-    name: HG-001 - Automated Tests
+    name: HydroGuard - Automated Tests
 
     runs-on: ubuntu-latest
 
@@ -45,6 +47,16 @@ jobs:
           python-version: "3.11"
 
       # ===================================================
+      # CONFIGURAR NODE.JS
+      # ===================================================
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+
+        with:
+          node-version: "24"
+
+      # ===================================================
       # INSTALAR DEPENDENCIAS
       # ===================================================
 
@@ -65,7 +77,52 @@ jobs:
           python -m py_compile main.py hidro_fetch.py
 
       # ===================================================
-      # EJECUTAR PRUEBAS HG-001
+      # VERIFICAR SINTAXIS JAVASCRIPT
+      # ===================================================
+
+      - name: Validate frontend JavaScript
+
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+
+          const html = fs.readFileSync(
+            'backend/app/web/index.html',
+            'utf8'
+          );
+
+          const scripts = [
+            ...html.matchAll(
+              /<script\b[^>]*>([\s\S]*?)<\/script>/gi
+            )
+          ];
+
+          if (scripts.length === 0) {
+            throw new Error(
+              'No JavaScript scripts found'
+            );
+          }
+
+          scripts.forEach((script, index) => {
+
+            new vm.Script(script[1], {
+              filename: `index-script-${index + 1}.js`
+            });
+
+            console.log(
+              `JavaScript script ${index + 1}: OK`
+            );
+          });
+
+          console.log(
+            'Frontend JavaScript syntax validated'
+          );
+          NODE
+
+      # ===================================================
+      # EJECUTAR TODAS LAS PRUEBAS AUTOMATIZADAS
+      # HG-001 / HG-011 / FUTURAS VERSIONES
       # ===================================================
 
       - name: Run automated tests
@@ -85,6 +142,8 @@ jobs:
 
         run: |
           echo "========================================"
-          echo "HydroGuard HG-001"
-          echo "All automated tests passed"
+          echo "HydroGuard Automated Tests"
+          echo "Python syntax: PASSED"
+          echo "JavaScript syntax: PASSED"
+          echo "All automated tests: PASSED"
           echo "========================================"
