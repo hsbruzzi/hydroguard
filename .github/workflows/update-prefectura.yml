@@ -1,8 +1,10 @@
+
 name: Update River Level
 
 on:
   schedule:
     - cron: "*/5 * * * *"
+
   workflow_dispatch:
 
 permissions:
@@ -13,106 +15,121 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+
   update:
+
     if: github.ref == 'refs/heads/main'
+
     runs-on: ubuntu-latest
+
     timeout-minutes: 5
 
     steps:
+
+      # ===================================================
+      # DESCARGAR REPOSITORIO
+      # ===================================================
+
       - name: Checkout repo
         uses: actions/checkout@v4
+
         with:
           ref: main
           fetch-depth: 0
 
+      # ===================================================
+      # CONFIGURAR PYTHON
+      # ===================================================
+
       - name: Setup Python
         uses: actions/setup-python@v5
+
         with:
           python-version: "3.11"
 
+      # ===================================================
+      # INSTALAR DEPENDENCIAS
+      # ===================================================
+
       - name: Install dependencies
+
         run: python -m pip install pandas requests lxml
 
+      # ===================================================
+      # CONSULTAR SHN Y VALIDAR MEDICIÓN
+      # HG-001
+      # ===================================================
+
       - name: Generate and validate river data
+
         shell: bash
+
         run: |
           set -euo pipefail
 
+          # HG-001:
+          # Nunca eliminar el último dato válido.
+          # main.py conserva el archivo anterior si falla SHN.
+
+          python main.py
+
           python - <<'PY'
-          import json
-          import math
-          import runpy
+
           from pathlib import Path
+
+          from datetime import datetime, timezone
+
+          from backend.app.services.river_cache import (
+              read_json,
+              observation
+          )
 
           path = Path("cache/prefectura_latest.json")
 
-          # El archivo del checkout no sirve como prueba
-          # de que esta ejecución obtuvo datos.
-          # La eliminación ocurre sólo en este runner.
-          path.unlink(missing_ok=True)
+          payload = read_json(path)
 
-          runpy.run_path("main.py", run_name="__main__")
+          if payload is None:
 
-          if not path.is_file():
               raise SystemExit(
-                  "ERROR: no se generó un archivo nuevo. "
-                  "No se publicarán cambios."
+                  "ERROR: no existe una medición SHN válida."
               )
 
-          try:
-              payload = json.loads(
-                  path.read_text(encoding="utf-8")
-              )
-          except (OSError, ValueError) as error:
-              raise SystemExit(
-                  f"ERROR: el JSON generado no es válido: {error}"
+          fecha = observation(payload)
+
+          edad = (
+              datetime.now(timezone.utc) - fecha
+          ).total_seconds() / 60
+
+          print("========================================")
+          print("HydroGuard - Validación HG-001")
+          print("========================================")
+
+          print("Fuente:", payload["source_name"])
+          print("Estación:", payload["station"])
+          print("Referencia:", payload["reference"])
+          print("Nivel:", payload["value_m"], "m")
+          print("Fecha de medición:", payload["observed_at"])
+          print("Antigüedad:", round(edad, 1), "minutos")
+
+          if edad > 180:
+
+              print(
+                  "::warning::Se conserva una medición histórica. "
+                  "No debe interpretarse como dato actual."
               )
 
-          if not isinstance(payload, dict):
-              raise SystemExit(
-                  "ERROR: se esperaba un objeto JSON."
-              )
+          print("Validación completada.")
 
-          raw_level = payload.get("nivel_rio_m")
-          if raw_level is None:
-              raw_level = payload.get("value_m")
-
-          if raw_level is None or isinstance(raw_level, bool):
-              raise SystemExit(
-                  "ERROR: falta un nivel numérico del río."
-              )
-
-          try:
-              level = float(
-                  str(raw_level).strip().replace(",", ".")
-              )
-          except (TypeError, ValueError):
-              raise SystemExit(
-                  "ERROR: el nivel del río no es numérico."
-              )
-
-          if not math.isfinite(level):
-              raise SystemExit(
-                  "ERROR: el nivel del río no es finito."
-              )
-
-          print(f"JSON generado y validado. Nivel: {level} m")
-          print("Estación:", payload.get("station", "no informada"))
-          print("Fuente:", payload.get("source", "no informada"))
-          print(
-              "Fecha de medición:",
-              payload.get("observed_at", "no informada"),
-          )
-          print(
-              "Fecha de consulta:",
-              payload.get("fetched_at")
-              or payload.get("timestamp")
-              or "no informada",
-          )
           PY
 
+      # ===================================================
+      # PUBLICAR ÚNICAMENTE SI EXISTEN CAMBIOS
+      # ===================================================
+
       - name: Commit and publish results
+
         shell: bash
+
         run: |
           set -euo pipefail
 
@@ -122,31 +139,49 @@ jobs:
           git add -- cache/prefectura_latest.json
 
           if git diff --cached --quiet; then
-            echo "Resultado válido, sin cambios para publicar."
+
+            echo "No hay una nueva medición para publicar."
+            echo "Se conserva el último dato válido."
+
             exit 0
+
           fi
 
           git commit -m "update river"
 
           for attempt in 1 2 3; do
+
             echo "Intento de publicación ${attempt}/3"
 
             git fetch origin main
 
             if ! git rebase origin/main; then
+
               git rebase --abort
-              echo "::error::Conflicto al sincronizar. No se sobrescribieron los cambios remotos."
+
+              echo "::error::Conflicto al sincronizar."
+
+              echo "No se sobrescribieron los datos remotos."
+
               exit 1
+
             fi
 
             if git push origin HEAD:main; then
-              echo "Datos publicados correctamente."
+
+              echo "Nueva medición SHN publicada correctamente."
+
               exit 0
+
             fi
 
-            echo "No se pudo publicar. Se volverá a sincronizar."
+            echo "No se pudo publicar."
+            echo "Se volverá a sincronizar."
+
             sleep 2
+
           done
 
           echo "::error::No se pudo publicar después de tres intentos."
+
           exit 1
