@@ -1,4 +1,13 @@
 
+"""
+HydroGuard - Motor de evaluacion.
+
+HG-001: Conservacion del ultimo dato SHN.
+HG-011: Clasificacion geografica y temporal SMN.
+
+Version candidata v0.1.2.
+"""
+
 import math
 
 from datetime import datetime, timedelta, timezone
@@ -11,6 +20,9 @@ ARGENTINA = timezone(timedelta(hours=-3))
 
 MAX_RIVER_MINUTES = 180
 MAX_WEATHER_MINUTES = 120
+
+MAX_SMN_QUERY_SECONDS = 600
+MAX_SMN_FEED_SECONDS = 7200
 
 
 # =========================================================
@@ -25,7 +37,6 @@ def numero(value):
 
     try:
         valor = float(value)
-
         return valor if math.isfinite(valor) else None
 
     except (TypeError, ValueError, OverflowError):
@@ -114,21 +125,30 @@ def estado_dato(valor, edad, limite):
 
 
 # =========================================================
-# EVALUACIÓN DE ALERTAS SMN
+# HG-011 - EVALUACION DE ALERTAS SMN
 # =========================================================
 
 
 def evaluar_smn(resultado):
 
     """
-    Color propio de HydroGuard.
-    No equivale al color oficial del SMN.
+    Evaluar exclusivamente avisos locales vigentes
+    para determinar el color actual de HydroGuard.
+
+    Los avisos previstos y regionales permanecen
+    disponibles como informacion complementaria.
+
+    Una falla de consulta nunca equivale
+    a ausencia de alertas.
     """
 
     now = datetime.now(timezone.utc)
 
     avisos = []
-    problemas = list(resultado.get("errores") or [])
+
+    problemas = list(
+        resultado.get("errores") or []
+    )
 
     consulta = fecha_iso(
         resultado.get("consultado_at")
@@ -136,12 +156,15 @@ def evaluar_smn(resultado):
 
     if (
         consulta is None
-        or not 0 <= (now - consulta).total_seconds() <= 600
+        or not 0 <= (now - consulta).total_seconds()
+        <= MAX_SMN_QUERY_SECONDS
     ):
 
         problemas.append(
             "Consulta SMN sin fecha vigente verificable"
         )
+
+    # Validar ambos canales oficiales.
 
     fuentes = resultado.get("fuentes") or []
 
@@ -163,7 +186,7 @@ def evaluar_smn(resultado):
             publicado is None
             or not -300 <= (
                 now - publicado
-            ).total_seconds() <= 7200
+            ).total_seconds() <= MAX_SMN_FEED_SECONDS
         ):
 
             problemas.append(
@@ -172,12 +195,29 @@ def evaluar_smn(resultado):
                 + ": publicación no vigente"
             )
 
-    for aviso in resultado.get("avisos") or []:
+    # -----------------------------------------------------
+    # VALIDAR CADA AVISO
+    # -----------------------------------------------------
 
-        vence = fecha_iso(aviso.get("vence_at"))
-        emision = fecha_iso(aviso.get("emitido_at"))
-        inicio = fecha_iso(aviso.get("inicio_at"))
-        efectivo = fecha_iso(aviso.get("efectivo_at"))
+    for original in resultado.get("avisos") or []:
+
+        aviso = dict(original)
+
+        vence = fecha_iso(
+            aviso.get("vence_at")
+        )
+
+        emision = fecha_iso(
+            aviso.get("emitido_at")
+        )
+
+        inicio = fecha_iso(
+            aviso.get("inicio_at")
+        )
+
+        efectivo = fecha_iso(
+            aviso.get("efectivo_at")
+        )
 
         if vence is not None and vence <= now:
             continue
@@ -213,27 +253,76 @@ def evaluar_smn(resultado):
 
             continue
 
+        alcance = aviso.get("alcance")
+
+        if alcance not in {
+            "local",
+            "regional",
+            "indeterminada"
+        }:
+
+            alcance = "indeterminada"
+
+        aviso["alcance"] = alcance
+
+        if alcance == "indeterminada":
+
+            problemas.append(
+                "Aviso SMN con cobertura geográfica "
+                "no verificable"
+            )
+
+        # Recalcular la vigencia en cada evaluacion.
+        # Evita conservar un periodo incorrecto
+        # durante los cinco minutos de cache SMN.
+
+        aviso["periodo"] = (
+            "previsto"
+            if max(inicio, efectivo) > now
+            else "en vigencia"
+        )
+
+        aviso["afecta_semaforo"] = (
+            alcance == "local"
+            and aviso["periodo"] == "en vigencia"
+        )
+
         avisos.append(aviso)
+
+    problemas = list(
+        dict.fromkeys(problemas)
+    )
 
     verificado = (
         resultado.get("verificado") is True
         and not problemas
     )
 
+    # -----------------------------------------------------
+    # HG-011 - SOLO ALERTAS LOCALES VIGENTES
+    # -----------------------------------------------------
+
+    locales_vigentes = [
+
+        a for a in avisos
+
+        if a["afecta_semaforo"]
+    ]
+
     if any(
         a["severidad_cap"] in {"Severe", "Extreme"}
-        for a in avisos
+        for a in locales_vigentes
     ):
 
         color = "rojo"
 
-    elif avisos:
+    elif locales_vigentes:
 
         color = "amarillo"
 
     elif verificado:
 
-        color = "sin avisos regionales"
+        color = "sin avisos locales vigentes"
 
     else:
 
@@ -243,8 +332,8 @@ def evaluar_smn(resultado):
 
 
 # =========================================================
-# MOTOR DEL SEMÁFORO
-# Umbrales sin modificaciones en HG-001.
+# MOTOR DEL SEMAFORO
+# Se conservan los umbrales existentes.
 # =========================================================
 
 
@@ -322,6 +411,7 @@ def calcular_semaforo(data):
     # -----------------------------------------------------
 
     rojo = (
+
         smn in {"naranja", "rojo"}
 
         or (
@@ -378,10 +468,11 @@ def calcular_semaforo(data):
         return "AMARILLO"
 
     # -----------------------------------------------------
-    # INFORMACIÓN INSUFICIENTE
+    # INFORMACION INSUFICIENTE
     # -----------------------------------------------------
 
     if (
+
         data.get("datos_faltantes")
 
         or not rio_vigente
@@ -413,7 +504,7 @@ def calcular_semaforo(data):
 
 
 # =========================================================
-# CONSTRUCCIÓN DEL ESTADO GENERAL
+# CONSTRUCCION DEL ESTADO GENERAL
 # =========================================================
 
 
@@ -423,7 +514,7 @@ def build_estado():
     fuentes = []
 
     # -----------------------------------------------------
-    # METEOROLOGÍA
+    # METEOROLOGIA
     # -----------------------------------------------------
 
     try:
@@ -444,7 +535,7 @@ def build_estado():
         weather = {}
 
     # -----------------------------------------------------
-    # NIVEL DEL RÍO — HG-001
+    # NIVEL DEL RIO - HG-001
     # -----------------------------------------------------
 
     try:
@@ -457,6 +548,7 @@ def build_estado():
             fuentes.append(fuente)
 
         if river.get("thresholds_source"):
+
             fuentes.append(
                 river["thresholds_source"]
             )
@@ -474,7 +566,7 @@ def build_estado():
         river = {}
 
     # -----------------------------------------------------
-    # ALERTAS SMN
+    # ALERTAS SMN - HG-011
     # -----------------------------------------------------
 
     try:
@@ -506,17 +598,58 @@ def build_estado():
         if f.get("url")
     )
 
+    # HG-011: categorias independientes.
+
+    locales_vigentes = [
+
+        a for a in avisos_smn
+
+        if a["alcance"] == "local"
+
+        and a["periodo"] == "en vigencia"
+    ]
+
+    locales_previstos = [
+
+        a for a in avisos_smn
+
+        if a["alcance"] == "local"
+
+        and a["periodo"] == "previsto"
+    ]
+
+    regionales = [
+
+        a for a in avisos_smn
+
+        if a["alcance"] == "regional"
+    ]
+
+    indeterminados = [
+
+        a for a in avisos_smn
+
+        if a["alcance"] == "indeterminada"
+    ]
+
     # -----------------------------------------------------
-    # DATOS METEOROLÓGICOS
+    # DATOS METEOROLOGICOS
     # -----------------------------------------------------
 
     data = {
+
         campo: numero(weather.get(campo))
+
         for campo in [
+
             "lluvia_actual_mm",
+
             "lluvia_24h_mm",
+
             "intensidad_mm_h",
+
             "lluvia_3dias_mm",
+
             "viento_kmh",
         ]
     }
@@ -538,15 +671,21 @@ def build_estado():
     )
 
     # -----------------------------------------------------
-    # DATOS HIDROMÉTRICOS
+    # DATOS HIDROMETRICOS
     # -----------------------------------------------------
 
     for campo in [
+
         "nivel_rio_m",
+
         "river_previous_value_m",
+
         "river_variacion_m",
+
         "river_interval_hours",
+
         "alerta_rio_m",
+
         "evacuacion_rio_m",
     ]:
 
@@ -555,15 +694,25 @@ def build_estado():
         )
 
     for campo in [
+
         "river_tendencia",
+
         "river_site_name",
+
         "river_observed_at",
+
         "river_previous_observed_at",
+
         "river_fetched_at",
+
         "river_source",
+
         "river_source_name",
+
         "river_source_url",
+
         "river_reference",
+
         "river_unit",
     ]:
 
@@ -585,9 +734,6 @@ def build_estado():
         river.get("river_fallback_errors") or []
     )
 
-    # NUEVO HG-001:
-    # Identificar si la medición proviene de caché.
-
     data["river_is_cached"] = (
         river.get("river_is_cached") is True
     )
@@ -597,19 +743,22 @@ def build_estado():
     )
 
     data["river_data_status"] = estado_dato(
+
         data["nivel_rio_m"],
+
         data["river_age_minutes"],
+
         MAX_RIVER_MINUTES
     )
 
-    # NUEVO HG-001:
-    # Mantener visible la última medición válida.
+    # HG-001: conservar la medicion historica.
 
     data["river_is_historical"] = (
 
         data["nivel_rio_m"] is not None
 
         and (
+
             data["river_is_cached"]
 
             or data["river_age_minutes"] is None
@@ -631,7 +780,7 @@ def build_estado():
         data["river_update_message"] = None
 
     # -----------------------------------------------------
-    # METADATOS METEOROLÓGICOS
+    # METADATOS METEOROLOGICOS
     # -----------------------------------------------------
 
     data["weather_data_kind"] = weather.get(
@@ -647,13 +796,16 @@ def build_estado():
     )
 
     data["weather_data_status"] = estado_dato(
+
         data["lluvia_actual_mm"],
+
         data["weather_age_minutes"],
+
         MAX_WEATHER_MINUTES
     )
 
     # -----------------------------------------------------
-    # DATOS SMN
+    # DATOS SMN - HG-011
     # -----------------------------------------------------
 
     data["alerta_smn"] = color_smn
@@ -664,7 +816,39 @@ def build_estado():
         "consultado_at"
     )
 
+    # Compatibilidad con la interfaz anterior.
+
     data["smn_avisos"] = avisos_smn
+
+    # Nuevas categorias.
+
+    data["smn_locales_vigentes"] = (
+        locales_vigentes
+    )
+
+    data["smn_locales_previstos"] = (
+        locales_previstos
+    )
+
+    data["smn_regionales"] = (
+        regionales
+    )
+
+    data["smn_indeterminados"] = (
+        indeterminados
+    )
+
+    data["smn_punto_local"] = smn.get(
+        "punto_local"
+    )
+
+    data["smn_cantidad_original"] = smn.get(
+        "cantidad_registros_originales"
+    )
+
+    data["smn_cantidad_agrupada"] = len(
+        avisos_smn
+    )
 
     data["smn_fuentes"] = (
         smn.get("fuentes") or []
@@ -677,14 +861,26 @@ def build_estado():
     data["smn_errores"] = errores_smn
 
     data["smn_criterio"] = (
+
         "Criterio propio de HydroGuard: "
+
+        "solo los avisos locales vigentes "
+
+        "participan en el semáforo. "
+
         "CAP Severe/Extreme activa rojo; "
-        "Minor/Moderate o ACP evaluable activa amarillo. "
+
+        "Minor/Moderate activa amarillo. "
+
+        "Los avisos previstos y regionales "
+
+        "se informan por separado. "
+
         "No equivale al color oficial del SMN."
     )
 
     # -----------------------------------------------------
-    # VALIDACIÓN DE DISPONIBILIDAD
+    # VALIDACION DE DISPONIBILIDAD
     # -----------------------------------------------------
 
     faltantes = []
@@ -692,24 +888,44 @@ def build_estado():
     if not data["thresholds_verified"]:
 
         faltantes.append(
+
             "Umbrales del río no verificados "
+
             "para esta estación y referencia; "
+
             "evaluación fluvial limitada"
         )
 
     if not smn_ok:
 
         faltantes.append(
+
             "Consulta de alertas y ACP del SMN "
+
             "incompleta o atrasada"
         )
 
+    if indeterminados:
+
+        faltantes.append(
+
+            "Existen avisos SMN cuya cobertura "
+
+            "local no pudo verificarse"
+        )
+
     for campo, nombre in [
+
         ("lluvia_actual_mm", "Lluvia actual"),
+
         ("lluvia_24h_mm", "Lluvia de 24 horas"),
+
         ("intensidad_mm_h", "Intensidad"),
+
         ("lluvia_3dias_mm", "Lluvia de 3 días"),
+
         ("viento_kmh", "Velocidad del viento"),
+
         ("nivel_rio_m", "Nivel del río"),
     ]:
 
@@ -770,86 +986,184 @@ def build_estado():
             "Hay errores de acceso a fuentes"
         )
 
+    faltantes = list(
+        dict.fromkeys(faltantes)
+    )
+
     data["datos_faltantes"] = faltantes
 
     semaforo = calcular_semaforo(data)
 
     # -----------------------------------------------------
-    # INTERPRETACIÓN DEL RESULTADO
+    # INTERPRETACION DEL RESULTADO
     # -----------------------------------------------------
 
     if semaforo == "ROJO":
 
         interpretacion = (
-            "Los datos vigentes superan un criterio de nivel rojo "
-            "configurado en HydroGuard. Esta evaluación no confirma "
-            "inundaciones en una calle o vivienda."
+
+            "Los datos vigentes superan un criterio "
+
+            "de nivel rojo configurado en HydroGuard. "
+
+            "Esta evaluación no confirma inundaciones "
+
+            "en una calle o vivienda."
         )
 
         conclusion = (
+
             "ROJO: revisar avisos oficiales y seguir "
+
             "las indicaciones de las autoridades."
         )
 
     elif semaforo == "AMARILLO":
 
         interpretacion = (
-            "Los datos vigentes superan un criterio de atención "
-            "configurado en HydroGuard. Esto no equivale a una "
-            "alerta oficial ni confirma anegamientos."
+
+            "Los datos vigentes superan un criterio "
+
+            "de atención configurado en HydroGuard. "
+
+            "Esto no equivale a una alerta oficial "
+
+            "ni confirma anegamientos."
         )
 
         conclusion = (
+
             "AMARILLO: reforzar el seguimiento "
+
             "y consultar las fuentes oficiales."
         )
 
     elif semaforo == "INFORMACIÓN INSUFICIENTE":
 
         interpretacion = (
-            "Faltan datos o no se pudo verificar su vigencia. "
-            "No es posible confirmar condiciones seguras."
+
+            "Faltan datos o no se pudo verificar "
+
+            "su vigencia. No es posible confirmar "
+
+            "condiciones seguras."
         )
 
         conclusion = (
-            "INFORMACIÓN INSUFICIENTE: consultar las fuentes "
-            "oficiales y revisar las limitaciones del checklist."
+
+            "INFORMACIÓN INSUFICIENTE: consultar "
+
+            "las fuentes oficiales y revisar "
+
+            "las limitaciones del checklist."
         )
 
     else:
 
         interpretacion = (
+
             "Los datos evaluados no superan "
+
             "los criterios configurados. "
+
             "Esto no garantiza ausencia de riesgo local."
         )
 
         conclusion = (
+
             "VERDE: continuar el seguimiento "
+
             "de las fuentes oficiales."
         )
 
-    if faltantes and semaforo in {"ROJO", "AMARILLO"}:
+    if faltantes and semaforo in {
+        "ROJO",
+        "AMARILLO"
+    }:
 
         interpretacion += (
+
             " La evaluación es parcial: también hay "
+
             "información faltante o no verificada."
         )
 
-    # HG-001: informar el origen histórico sin ocultar el nivel.
+    # -----------------------------------------------------
+    # HG-011 - INTERPRETACION DE ALERTAS
+    # -----------------------------------------------------
+
+    if locales_vigentes:
+
+        interpretacion += (
+
+            " SMN: "
+
+            + str(len(locales_vigentes))
+
+            + " grupo(s) de avisos locales vigentes."
+        )
+
+    elif smn_ok:
+
+        interpretacion += (
+
+            " No se detectaron avisos locales "
+
+            "vigentes en los canales consultados."
+        )
+
+    if locales_previstos:
+
+        interpretacion += (
+
+            " Atención preventiva: existen "
+
+            + str(len(locales_previstos))
+
+            + " grupo(s) de avisos locales previstos. "
+
+            "Consultar sus horarios e indicaciones."
+        )
+
+    if regionales:
+
+        interpretacion += (
+
+            " Hay información regional complementaria "
+
+            "que no activa por sí sola el semáforo local."
+        )
+
+    if indeterminados:
+
+        interpretacion += (
+
+            " Existen avisos cuya cobertura "
+
+            "sobre el punto local no pudo verificarse."
+        )
+
+    # -----------------------------------------------------
+    # HG-001 - CONSERVACION DEL NIVEL HISTORICO
+    # -----------------------------------------------------
 
     if data["river_is_historical"]:
 
         interpretacion += (
+
             " Nivel del río: último dato válido del SHN, "
+
             "correspondiente al "
+
             + fecha_argentina(data["river_observed_at"])
+
             + ". Presione Actualizar para intentar "
+
             "obtener una nueva medición."
         )
 
     # -----------------------------------------------------
-    # TENDENCIA HIDROMÉTRICA
+    # TENDENCIA HIDROMETRICA
     # -----------------------------------------------------
 
     tendencia = str(
@@ -863,7 +1177,9 @@ def build_estado():
     tendencia_txt = (
 
         "Última tendencia registrada del río: "
+
         if data["river_is_historical"]
+
         else "Tendencia del río: "
 
     ) + tendencia
@@ -887,20 +1203,25 @@ def build_estado():
     checklist = [
 
         "Consulta SMN: " + (
+
             "ambos canales verificados"
+
             if smn_ok
+
             else "verificación incompleta"
         ),
 
-        "Resultado regional SMN: " + (
-            str(len(avisos_smn)) + " aviso(s) evaluable(s)"
-            if avisos_smn
-            else (
-                "sin avisos coincidentes en la consulta"
-                if smn_ok
-                else "no se puede confirmar ausencia de avisos"
-            )
-        ),
+        "Avisos locales vigentes: "
+        + str(len(locales_vigentes)),
+
+        "Avisos locales previstos: "
+        + str(len(locales_previstos)),
+
+        "Avisos regionales: "
+        + str(len(regionales)),
+
+        "Avisos de cobertura indeterminada: "
+        + str(len(indeterminados)),
 
         "Consulta de canales SMN: "
         + fecha_argentina(data["smn_consultado_at"]),
@@ -985,7 +1306,9 @@ def build_estado():
 
         (
             "Vigencia operativa: río hasta 3 horas "
+
             "y meteorología hasta 2 horas. "
+
             "Son criterios propios de HydroGuard."
         ),
     ]
@@ -996,7 +1319,22 @@ def build_estado():
             data["river_update_message"]
         )
 
+    # -----------------------------------------------------
+    # HG-011 - DETALLE DE AVISOS AGRUPADOS
+    # -----------------------------------------------------
+
     for aviso in avisos_smn:
+
+        areas = list(dict.fromkeys(
+
+            str(a.get("nombre") or "Área sin descripción")
+
+            for a in aviso.get("areas") or []
+        ))
+
+        urls = aviso.get("urls") or [
+            aviso.get("url")
+        ]
 
         checklist.append(
 
@@ -1008,11 +1346,27 @@ def build_estado():
 
             + str(aviso["severidad_cap"])
 
+            + "; alcance "
+
+            + str(aviso["alcance"])
+
+            + "; período "
+
+            + str(aviso["periodo"])
+
+            + "; áreas "
+
+            + (
+                ", ".join(areas)
+                if areas
+                else "sin identificar"
+            )
+
             + "; emisión "
 
             + fecha_argentina(aviso.get("emitido_at"))
 
-            + "; inicio previsto "
+            + "; inicio "
 
             + fecha_argentina(aviso.get("inicio_at"))
 
@@ -1020,22 +1374,25 @@ def build_estado():
 
             + fecha_argentina(aviso.get("vence_at"))
 
-            + "; alcance regional aproximado; "
+            + "; influye en semáforo: "
 
-            + str(aviso.get("url") or "")
-        )
+            + (
+                "sí"
+                if aviso["afecta_semaforo"]
+                else "no"
+            )
 
-    if avisos_smn:
+            + "; enlaces: "
 
-        interpretacion += (
-            " Hay avisos oficiales que coinciden con el filtro "
-            "regional amplio; su alcance sobre Sarandí debe "
-            "revisarse en el aviso. Pueden corresponder "
-            "a períodos futuros."
+            + " | ".join(
+                str(u) for u in urls if u
+            )
         )
 
     checklist.extend(
+
         "Limitación: " + item
+
         for item in faltantes
     )
 
