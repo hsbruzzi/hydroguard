@@ -1,0 +1,90 @@
+
+name: HydroGuard HG-001 Tests
+
+on:
+  push:
+    branches:
+      - fix/HG-001
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  test:
+
+    name: HG-001 - Automated Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 5
+
+    steps:
+
+      # ===================================================
+      # DESCARGAR REPOSITORIO
+      # ===================================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ===================================================
+      # CONFIGURAR PYTHON
+      # ===================================================
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+
+        with:
+          python-version: "3.11"
+
+      # ===================================================
+      # INSTALAR DEPENDENCIAS
+      # ===================================================
+
+      - name: Install dependencies
+
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+
+      # ===================================================
+      # VERIFICAR SINTAXIS PYTHON
+      # ===================================================
+
+      - name: Validate Python syntax
+
+        run: |
+          python -m compileall -q backend
+          python -m py_compile main.py hidro_fetch.py
+
+      # ===================================================
+      # EJECUTAR PRUEBAS HG-001
+      # ===================================================
+
+      - name: Run automated tests
+
+        working-directory: backend
+
+        run: |
+          python -m unittest discover -s tests -v
+
+      # ===================================================
+      # RESULTADO
+      # ===================================================
+
+      - name: Test summary
+
+        if: success()
+
+        run: |
+          echo "========================================"
+          echo "HydroGuard HG-001"
+          echo "All automated tests passed"
+          echo "========================================"
